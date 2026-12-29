@@ -107,11 +107,3 @@ function monthData(y,m,yd){
  return {norm,scheduled,worked,night,holiday,absence,balance:worked-norm};
 }
 function quarterFor(m){return Math.floor(m/3)}
-function render(){
- let y=+$('year').value,shiftRaw=$('shift').value,shift=shiftRaw==='main'?'main':+shiftRaw,yd=getYearData(y,shift),chosen=$('monthPick').value;
- let totals={norm:0,scheduled:0,worked:0,night:0,holiday:0,absence:0};
- let months=Array.from({length:12},(_,m)=>{let v=monthData(y,m,yd);Object.keys(totals).forEach(k=>totals[k]+=v[k]||0);return v});
- let isAll=chosen==='all';
- let summaryData=isAll?totals:months[+chosen];
- let shiftLabel=shift==='main'?'Основной график':`Смена №${shift}`;
- $('summaryTitle').textContent=isAll?`${shiftLabel} · ${y} год`:`${shiftLabel} · ${MONTHS[+chosen]} ${y}`;
