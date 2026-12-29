@@ -89,3 +89,4 @@ function renderSalary(y,shift,yd,months){
  let rows=[['Окладная часть',money(base)],['Премия (пропорционально факту)',money(bonusPay)],['Вредность',money(harmPay)],['Ночная доплата по графику',money(nightExtra)],['Доплата за праздничные часы',money(holidayExtra)],['Оплата за работу в выходной (РВ)',money(rvBase)],['Ночная доплата за РВ',money(rvNight)],['Начислено ориентировочно',money(gross)],['После НДФЛ '+tax+'%',money(net)]];
  $('salaryResult').innerHTML=rows.map((x,i)=>`<div class="kpi"><span class="small">${x[0]}</span><b style="${i>=7?'color:var(--green)':''}">${x[1]}</b></div>`).join('');
  $('salaryResult').insertAdjacentHTML('beforeend',`<div class="kpi"><span class="small">Часовая ставка</span><b>${money(rate)}</b></div><div class="kpi"><span class="small">График / факт</span><b>${fmt(v.scheduled)} / ${fmt(v.worked)} ч</b></div><div class="kpi"><span class="small">Часы РВ в месяце</span><b>${fmt(rvHours)} ч</b></div>`);
+}
