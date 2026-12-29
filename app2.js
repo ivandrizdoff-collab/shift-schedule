@@ -1,3 +1,11 @@
+function render(){
+ let y=+$('year').value,shiftRaw=$('shift').value,shift=shiftRaw==='main'?'main':+shiftRaw,yd=getYearData(y,shift),chosen=$('monthPick').value;
+ let totals={norm:0,scheduled:0,worked:0,night:0,holiday:0,absence:0};
+ let months=Array.from({length:12},(_,m)=>{let v=monthData(y,m,yd);Object.keys(totals).forEach(k=>totals[k]+=v[k]||0);return v});
+ let isAll=chosen==='all';
+ let summaryData=isAll?totals:months[+chosen];
+ let shiftLabel=shift==='main'?'Основной график':`Смена №${shift}`;
+ $('summaryTitle').textContent=isAll?`${shiftLabel} · ${y} год`:`${shiftLabel} · ${MONTHS[+chosen]} ${y}`;
  if(shift==='main'){$('calendarLegend').innerHTML='<span class="tag day">Рабочий день · Пн–Чт 08:00–17:00</span><span class="tag day">Пятница · 08:00–16:00</span><span class="tag off">Выходной</span><span class="tag holiday">Праздничный день</span>'; $('balanceHint').textContent='Основной график 5/2: Пн–Чт 08:00–17:00, Пт 08:00–16:00, обед 48 минут. Предпраздничные рабочие дни сокращены на 1 час. Норма сравнивается с производственным календарём 40-часовой недели.';}else{$('calendarLegend').innerHTML='<span class="tag day">День · 08:00–20:00</span><span class="tag night">Ночь · 20:00–08:00</span><span class="tag rest">Отсыпной</span><span class="tag off">Выходной</span><span class="tag holiday">Работа в праздник</span>'; $('balanceHint').textContent='Норма рассчитана для 40-часовой недели. Фактические часы распределяются по календарным датам, включая часть ночной смены после полуночи.';}
  $('yearKpis').innerHTML=[
   ['По графику',fmt(summaryData.scheduled)+' ч'],['Фактически',fmt(summaryData.worked)+' ч'],['Ночные',fmt(summaryData.night)+' ч'],['Праздничные',fmt(summaryData.holiday)+' ч']
