@@ -1,4 +1,3 @@
-}
 function openRvForm(editIndex=null){
  const host=$('rvFormHost'),isMain=$('shift').value==='main';
  const defEndTime=isMain?'17:00':'20:00';
