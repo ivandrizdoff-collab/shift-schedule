@@ -78,6 +78,18 @@ function rvRecordInfo(record,salary){
  let nightExtra=rate*calc.nightHours*(coef-1);
  return {hours:calc.hours,nightHours:calc.nightHours,rate,basePay,nightExtra,total:basePay+nightExtra,payType,startTime,endTime,monthSchedule};
 }
+function isPayWorkday(d,shift){
+ if(shift==='main')return normForDate(d)>0;
+ let st=stateOn(d,shift);
+ return st==='D'||st==='N';
+}
+function paydayFor(y,m,dayNum,shift){
+ let orig=new Date(y,m,dayNum,12);
+ let d=new Date(orig);
+ let moved=false;
+ while(!isPayWorkday(d,shift)){d.setDate(d.getDate()-1);moved=true}
+ return {d,orig,moved};
+}
 function renderSalary(y,shift,yd,months){
  let m=+$('payMonth').value||0,v=months[m],salary=+$('salary').value||0,bonus=+$('bonus').value||0,harm=+$('harm').value||0,coef=Math.max(1,+$('nightCoef').value||1.55),tax=Math.min(100,Math.max(0,+$('tax').value||0));
  let rate=v.scheduled?salary/v.scheduled:0,base=rate*v.worked,bonusPay=salary*bonus/100*(v.scheduled?v.worked/v.scheduled:0),harmPay=rate*v.worked*harm/100,nightExtra=rate*v.night*(coef-1),holidayExtra=rate*v.holiday;
@@ -89,4 +101,11 @@ function renderSalary(y,shift,yd,months){
  let rows=[['Окладная часть',money(base)],['Премия (пропорционально факту)',money(bonusPay)],['Вредность',money(harmPay)],['Ночная доплата по графику',money(nightExtra)],['Доплата за праздничные часы',money(holidayExtra)],['Оплата за работу в выходной (РВ)',money(rvBase)],['Ночная доплата за РВ',money(rvNight)],['Начислено ориентировочно',money(gross)],['После НДФЛ '+tax+'%',money(net)]];
  $('salaryResult').innerHTML=rows.map((x,i)=>`<div class="kpi"><span class="small">${x[0]}</span><b style="${i>=7?'color:var(--green)':''}">${x[1]}</b></div>`).join('');
  $('salaryResult').insertAdjacentHTML('beforeend',`<div class="kpi"><span class="small">Часовая ставка</span><b>${money(rate)}</b></div><div class="kpi"><span class="small">График / факт</span><b>${fmt(v.scheduled)} / ${fmt(v.worked)} ч</b></div><div class="kpi"><span class="small">Часы РВ в месяце</span><b>${fmt(rvHours)} ч</b></div>`);
+ let firstHalf=0;
+ for(let day=1;day<=15;day++){let x=yd.daily[iso(new Date(y,m,day,12))];if(x)firstHalf+=x.hours}
+ rvRecords.forEach(r=>{let d=parse(r.start);if(d.getFullYear()===y&&d.getMonth()===m&&d.getDate()<=15&&(r.shift||String(shift))===String(shift))firstHalf+=rvRecordInfo(r,salary).hours});
+ let av=paydayFor(y,m,21,shift),nm=m===11?0:m+1,ny=m===11?y+1:y,zp=paydayFor(ny,nm,7,shift);
+ let avPay=Math.min(gross,rate*firstHalf),zpPay=Math.max(0,gross-avPay);
+ let pd=d=>`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+ if($('paySplit')){$('paySplit').innerHTML=[[`Аванс · ${pd(av.d)}${av.moved?` (перенесено с ${pd(av.orig)})`:''}`,money(avPay)],[`Зарплата · ${pd(zp.d)}${zp.moved?` (перенесено с ${pd(zp.orig)})`:''}`,money(zpPay)]].map(x=>`<div class="kpi"><span class="small">${x[0]}</span><b>${x[1]}</b></div>`).join('')}
 }
