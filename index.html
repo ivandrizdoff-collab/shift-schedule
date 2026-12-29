@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003b5c">
+<title>График смен — личный календарь</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">Heidelberg Materials · Личный календарь</div>
+  <h1>График смен и баланс рабочего времени</h1>
+  <p>Непрерывные смены 2/2 и основной график 5/2 · производственный календарь России</p>
+</header>
+<main>
+<section class="panel">
+  <div class="controls">
+    <div><label for="year">Год</label><select id="year"></select></div>
+    <div><label for="shift">Номер смены / график</label><select id="shift"><option value="1">Смена №1</option><option value="2">Смена №2</option><option value="3">Смена №3</option><option value="4">Смена №4</option><option value="main">Основной график · 5/2</option></select></div>
+    <div><label for="monthPick">Быстрый переход к месяцу</label><select id="monthPick"><option value="all">Весь год</option></select></div>
+  </div>
+  <div class="btnrow">
+    <button class="secondary" id="saveBtn">Сохранить настройки</button>
+    <button class="light" id="resetBtn">Сбросить настройки</button>
+  </div>
+</section>
+<section class="panel">
+  <h2 id="summaryTitle">Сводка за год</h2>
+  <div class="kpis" id="yearKpis"></div>
+  <div class="legend" id="calendarLegend">
+    <span class="tag day">День · 08:00–20:00</span>
+    <span class="tag night">Ночь · 20:00–08:00</span>
+    <span class="tag rest">Отсыпной</span>
+    <span class="tag off">Выходной</span>
+    <span class="tag holiday">Работа в праздник</span>
+  </div>
+  <div class="small">Ночная смена в календаре отмечается по дате начала. Часы после полуночи относятся к фактической календарной дате при подсчёте праздников и месячных итогов.</div>
+</section>
+<section class="panel">
+  <h2>Годовой календарь</h2>
+  <div id="calendar" class="monthgrid"></div>
+</section>
+<section class="panel">
+  <h2>Баланс рабочего времени по месяцам</h2>
+  <div class="small" id="balanceHint" style="margin-bottom:8px">Норма рассчитана для 40-часовой недели. Фактические часы распределяются по календарным датам, включая часть ночной смены после полуночи.</div>
+  <div style="overflow-x:auto"><table id="balanceTable"><thead><tr><th>Месяц</th><th>Норма</th><th>По графику</th><th>Отсутствия</th><th>Факт</th><th>Баланс</th><th>Ночные</th><th>Праздник</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="panel">
+  <h2>Квартальный баланс</h2>
+  <div style="overflow-x:auto"><table id="quarterTable"><thead><tr><th>Квартал</th><th>Норма</th><th>По графику</th><th>Отсутствия</th><th>Факт</th><th>Баланс</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Итог квартала — информационный баланс. Юридическое определение сверхурочных часов производится работодателем по окончании учётного периода с учётом применимых правил и документов.</p>
+</section>
+<section class="panel">
+  <h2>Мои параметры для прогноза зарплаты</h2>
+  <div class="formgrid">
+    <div><label for="salary">Месячный оклад, ₽</label><input id="salary" type="number" min="0" step="100" placeholder="Например, 80000"></div>
+    <div><label for="bonus">Премия, % от оклада</label><input id="bonus" type="number" min="0" step="0.1" value="0"></div>
+    <div><label for="harm">Вредность, %</label><input id="harm" type="number" min="0" step="0.1" value="0"></div>
+    <div><label for="nightCoef">Полный коэффициент ночных</label><input id="nightCoef" type="number" min="1" step="0.01" value="1.55"></div>
+    <div><label for="tax">НДФЛ, % (оценочно)</label><input id="tax" type="number" min="0" max="100" step="1" value="13"></div>
+    <div><label for="payMonth">Месяц прогноза</label><select id="payMonth"></select></div>
+  </div>
+  <div style="margin-top:15px">
+    <h3>Отсутствия</h3>
+    <div class="small">Добавьте отпуск или больничный. Запланированные часы, попавшие в даты отсутствия, будут исключены из факта и прогноза.</div>
+    <div id="absenceList"></div>
+    <div class="absence-row">
+      <div><label>Вид</label><select id="absType"><option>Отпуск</option><option>Больничный</option></select></div>
+      <div><label>С</label><input id="absStart" type="date"></div>
+      <div><label>По</label><input id="absEnd" type="date"></div>
+      <button id="addAbs">Добавить</button>
+    </div>
+  </div>
+  <div class="btnrow"><button id="calcBtn">Пересчитать зарплату</button></div>
+</section>
+<section class="panel">
+  <h2>Работа в выходной (РВ)</h2>
+  <div id="rvRecords"></div>
+  <div id="rvFormHost"><button id="showRvForm" type="button">Добавить запись</button></div>
+</section>
+<section class="panel">
+  <h2 id="salaryTitle">Предварительный расчёт зарплаты</h2>
+  <div id="salaryResult" class="kpis"></div>
+  <div class="note" style="margin-top:12px">Это ориентировочная модель, а не расчётный листок. В ней применяется введённая вами формула часовой ставки: оклад / часы по графику за месяц. Премия считается от оклада пропорционально фактически отработанному времени; вредность — от оплаты фактически отработанных часов; ночная доплата — 55% при коэффициенте 1,55; праздничная доплата — дополнительная часть до условного двойного размера. Порядок может отличаться от локального положения об оплате труда.</div>
+</section>
+<section class="panel">
+  <h2>Правила и допущения</h2>
+  <ul class="small">
+    <li>Сменный график: день, день, выходной, ночь, ночь, отсыпной, выходной, выходной. Основной график: 5/2, понедельник–четверг 08:00–17:00, пятница 08:00–16:00, обед 48 минут; предпраздничные рабочие дни сокращаются на 1 час.</li>
+    <li>Оплачиваемая продолжительность смены — 11,25 часа. Дневной перерыв 12:00–12:45, ночной 00:00–00:45.</li>
+    <li>Ночная часть — 22:00–06:00, за вычетом ночного перерыва: 7,25 часа.</li>
+    <li>Праздничные часы выделяются только внутри официальных нерабочих праздничных дат, с разбиением ночной смены по полуночи. Перенесённые выходные сами по себе не считаются праздничными днями.</li>
+    <li>Для 2026 и 2027 годов учтены переносы и сокращённые дни производственного календаря. Для 2028–2035 календарные переносы пока не загружены и требуют обновления.</li>
+    <li>Месячная норма — календарная норма пятидневной недели для 40 часов; месячный баланс носит справочный характер при квартальном учётном периоде.</li>
+    <li>Расчёт отпускных, больничных, НДФЛ по прогрессивной шкале, сверхурочных коэффициентов и компенсаций за праздничную работу не заменяет расчёт бухгалтерии.</li>
+  </ul>
+</section>
+<footer>Локальное HTML-приложение · Данные сотрудника сохраняются только в браузере этого устройства · Версия 0.6</footer>
+</main>
+<script src="app1.js"></script><script src="app2.js"></script><script src="app3.js"></script>
+</body>
+</html>
